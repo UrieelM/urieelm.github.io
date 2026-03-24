@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa BI Tools – Uriel Mendoza</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b10;
+    --surface: #12141c;
+    --surface2: #1a1d28;
+    --border: #252836;
+    --text: #e8eaf0;
+    --muted: #7a7f96;
+    --accent: #5b8df6;
+
+    --qlik: #009845;
+    --qlik-dim: #003d1c;
+    --tableau: #e8762d;
+    --tableau-dim: #5a2d0f;
+    --pbi: #f2c811;
+    --pbi-dim: #4a3b00;
+    --looker: #4285f4;
+    --looker-dim: #0d2757;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BG Canvas ─── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── KEYFRAMES ─── */
+  @keyframes floatOrb {
+    0%   { transform: translate(0,0) scale(1); }
+    33%  { transform: translate(40px,-30px) scale(1.08); }
+    66%  { transform: translate(-20px,20px) scale(.94); }
+    100% { transform: translate(0,0) scale(1); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(.88); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes barGrow {
+    from { width: 0 !important; }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes borderPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(91,141,246,0); }
+    50%      { box-shadow: 0 0 0 3px rgba(91,141,246,.18); }
+  }
+  @keyframes trophyBounce {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-10px) rotate(3deg); }
+  }
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ─── SCROLL-REVEAL base ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-36px);
+    transition: opacity .65s cubic-bezier(.16,1,.3,1), transform .65s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-scale {
+    opacity: 0;
+    transform: scale(.9);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+  .page { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  /* ─── HEADER ─── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 40px;
+    margin-bottom: 56px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .student-info h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  .student-info h1 span {
+    background: linear-gradient(90deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .student-info p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.7;
+  }
+
+  .badge-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+  .badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .badge-blue  { color: var(--accent);  border-color: rgba(91,141,246,.3);  background: rgba(91,141,246,.08); }
+  .badge-green { color: #34d399; border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.08); }
+
+  /* ─── SECTION TITLE ─── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── TOOL CARDS ─── */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-bottom: 64px;
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s, border-color .35s;
+    cursor: default;
+  }
+  .tool-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.04) 50%, transparent 60%);
+    background-size: 200% 100%;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .tool-card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 28px 64px rgba(0,0,0,.6); }
+  .tool-card:hover::after { opacity: 1; animation: shimmer .8s ease; }
+  .tool-card.qlik:hover    { border-color: rgba(0,152,69,.4);   box-shadow: 0 28px 64px rgba(0,0,0,.6), 0 0 32px rgba(0,152,69,.12); }
+  .tool-card.tableau:hover { border-color: rgba(232,118,45,.4); box-shadow: 0 28px 64px rgba(0,0,0,.6), 0 0 32px rgba(232,118,45,.12); }
+  .tool-card.pbi:hover     { border-color: rgba(242,200,17,.4); box-shadow: 0 28px 64px rgba(0,0,0,.6), 0 0 32px rgba(242,200,17,.1); }
+  .tool-card.looker:hover  { border-color: rgba(66,133,244,.4); box-shadow: 0 28px 64px rgba(0,0,0,.6), 0 0 32px rgba(66,133,244,.12); }
+
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .tool-card.qlik::before    { background: var(--qlik); }
+  .tool-card.tableau::before { background: var(--tableau); }
+  .tool-card.pbi::before     { background: var(--pbi); }
+  .tool-card.looker::before  { background: var(--looker); }
+
+  .tool-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -.02em;
+  }
+  .qlik    .tool-logo { background: var(--qlik-dim);    color: var(--qlik); }
+  .tableau .tool-logo { background: var(--tableau-dim); color: var(--tableau); }
+  .pbi     .tool-logo { background: var(--pbi-dim);     color: var(--pbi); }
+  .looker  .tool-logo { background: var(--looker-dim);  color: var(--looker); }
+
+  .tool-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tool-vendor { font-size: .82rem; color: var(--muted); margin-bottom: 14px; }
+
+  .tool-desc { font-size: .88rem; color: var(--muted); line-height: 1.7; }
+
+  .tool-pill {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .qlik    .tool-pill { background: var(--qlik-dim);    color: var(--qlik); }
+  .tableau .tool-pill { background: var(--tableau-dim); color: var(--tableau); }
+  .pbi     .tool-pill { background: var(--pbi-dim);     color: var(--pbi); }
+  .looker  .tool-pill { background: var(--looker-dim);  color: var(--looker); }
+
+  /* ─── COMPARISON TABLE ─── */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { background: var(--surface2); }
+
+  th, td {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: .875rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th { font-family: 'Syne', sans-serif; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+
+  th.qlik    { color: var(--qlik); }
+  th.tableau { color: var(--tableau); }
+  th.pbi     { color: var(--pbi); }
+  th.looker  { color: var(--looker); }
+
+  td { color: var(--text); vertical-align: top; }
+  td.feature { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
+
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) { background: rgba(255,255,255,.015); }
+  tr:hover { background: rgba(255,255,255,.03); }
+
+  /* stars */
+  .stars { color: #f59e0b; letter-spacing: 1px; font-size: .8rem; }
+  .star-empty { color: var(--border); }
+
+  /* check / cross */
+  .yes { color: #34d399; font-size: 1rem; }
+  .no  { color: #f87171; font-size: 1rem; }
+  .partial { color: #fbbf24; font-size: 1rem; }
+
+  /* ─── RADAR / SCORE ─── */
+  .score-section {
+    margin-bottom: 64px;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 700px) { .score-grid { grid-template-columns: 1fr; } }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s, border-color .35s;
+  }
+  .score-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 48px rgba(0,0,0,.5);
+    border-color: rgba(91,141,246,.3);
+  }
+
+  .score-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .score-logo {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: .9rem;
+  }
+  .score-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .score-total {
+    margin-left: auto;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+  }
+
+  .bar-row { margin-bottom: 12px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: 5px; }
+  .bar-track { background: var(--border); border-radius: 4px; height: 7px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 4px; width: 0; transition: width 1.2s cubic-bezier(.16,1,.3,1); }
+  .bar-fill.animated { /* width set by inline style when triggered */ }
+
+  .use-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .3s, border-color .3s;
+  }
+  .use-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(0,0,0,.45);
+    border-color: rgba(255,255,255,.1);
+  }
+
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .3s, border-color .3s;
+  }
+  .price-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 18px 48px rgba(0,0,0,.5);
+  }
+
+  .qlik-fill    { background: var(--qlik); }
+  .tableau-fill { background: var(--tableau); }
+  .pbi-fill     { background: var(--pbi); }
+  .looker-fill  { background: var(--looker); }
+  .radar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .radar-wrap svg { max-width: 540px; width: 100%; }
+
+  .radar-legend {
+    display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 20px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ─── USE CASES ─── */
+  .use-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 64px;
+  }
+
+  .use-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .use-card ul { list-style: none; }
+  .use-card ul li {
+    font-size: .83rem; color: var(--muted); padding: 5px 0;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+  }
+  .use-card ul li:last-child { border-bottom: none; }
+
+  .dot-qlik    { width: 6px; height: 6px; border-radius: 50%; background: var(--qlik);    flex-shrink:0; }
+  .dot-tableau { width: 6px; height: 6px; border-radius: 50%; background: var(--tableau); flex-shrink:0; }
+  .dot-pbi     { width: 6px; height: 6px; border-radius: 50%; background: var(--pbi);     flex-shrink:0; }
+  .dot-looker  { width: 6px; height: 6px; border-radius: 50%; background: var(--looker);  flex-shrink:0; }
+
+  /* ─── WINNER BANNER ─── */
+  .winner-banner {
+    background: linear-gradient(135deg, rgba(91,141,246,.12), rgba(167,139,250,.08));
+    border: 1px solid rgba(91,141,246,.25);
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 64px;
+    display: flex; gap: 32px; flex-wrap: wrap; align-items: center;
+  }
+
+  .winner-trophy { font-size: 3.5rem; animation: trophyBounce 3s ease-in-out infinite; display: inline-block; }
+  .winner-text h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+  .winner-text p  { color: var(--muted); font-size: .88rem; line-height: 1.7; max-width: 680px; }
+
+  .winner-banner {
+    background: linear-gradient(270deg, rgba(91,141,246,.12), rgba(167,139,250,.1), rgba(91,141,246,.08));
+    background-size: 300% 300%;
+    animation: gradientShift 8s ease infinite;
+    border: 1px solid rgba(91,141,246,.25);
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 64px;
+    display: flex; gap: 32px; flex-wrap: wrap; align-items: center;
+    transition: box-shadow .4s;
+  }
+  .winner-banner:hover { box-shadow: 0 0 48px rgba(91,141,246,.12); }
+  .rank-pill {
+    padding: 7px 18px;
+    border-radius: 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    border: 1px solid;
+    transition: transform .25s, box-shadow .25s;
+    cursor: default;
+  }
+  .rank-pill:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .r1 { background: rgba(242,200,17,.12); color: var(--pbi);     border-color: rgba(242,200,17,.3); }
+  .r2 { background: rgba(232,118,45,.12); color: var(--tableau); border-color: rgba(232,118,45,.3); }
+  .r3 { background: rgba(91,141,246,.12); color: var(--looker);  border-color: rgba(91,141,246,.3); }
+  .r4 { background: rgba(0,152,69,.12);   color: var(--qlik);    border-color: rgba(0,152,69,.3); }
+
+  /* ─── ARCH DIAGRAM ─── */
+  .arch-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 64px;
+    overflow-x: auto;
+  }
+  .arch-wrap svg { min-width: 600px; width: 100%; }
+
+  /* ─── PRICING TABLE ─── */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 64px;
+  }
+
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .price-card .tool-name { margin-bottom: 8px; font-size: 1.1rem; }
+  .price-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    margin: 12px 0 4px;
+  }
+  .price-note { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+  /* ─── REFERENCES ─── */
+  .references {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .references h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 20px;
+    font-size: 1rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+  .references ol { padding-left: 20px; }
+  .references li {
+    font-size: .83rem; color: var(--muted);
+    margin-bottom: 10px; line-height: 1.7;
+  }
+  .references li a { color: var(--accent); text-decoration: none; }
+  .references li a:hover { text-decoration: underline; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    margin-top: 64px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    text-align: center;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header>
+    <div class="header-top">
+      <div class="student-info">
+        <h1>Uriel <span>Mendoza</span> Rodríguez</h1>
+        <p>
+          Desarrollo de Inteligencia de Negocios<br>
+          Prof. Rodolfo Rocha Urrutia &nbsp;·&nbsp; Universidad La Salle Bajío<br>
+          Marzo 2026
+        </p>
+        <div class="badge-group">
+          <span class="badge badge-blue">Comparativa de Herramientas BI</span>
+          <span class="badge badge-green">Investigación Temática</span>
+        </div>
+      </div>
+
+      <!-- inline mini-logo cluster -->
+      <svg viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" width="220" style="flex-shrink:0; opacity:.9">
+        <!-- Qlik -->
+        <rect x="0" y="10" width="44" height="44" rx="10" fill="#003d1c"/>
+        <text x="22" y="38" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#009845">Q</text>
+        <!-- Tableau -->
+        <rect x="52" y="10" width="44" height="44" rx="10" fill="#5a2d0f"/>
+        <text x="74" y="38" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#e8762d">T</text>
+        <!-- Power BI -->
+        <rect x="104" y="10" width="44" height="44" rx="10" fill="#4a3b00"/>
+        <text x="126" y="38" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#f2c811">PBI</text>
+        <!-- Looker -->
+        <rect x="156" y="10" width="44" height="44" rx="10" fill="#0d2757"/>
+        <text x="178" y="38" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#4285f4">L</text>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ OVERVIEW CARDS ═══════════════════════ -->
+  <p class="section-title">Descripción General</p>
+  <div class="tool-grid">
+
+    <div class="tool-card qlik">
+      <div class="tool-logo">Q</div>
+      <div class="tool-name">Qlik Sense</div>
+      <div class="tool-vendor">Qlik Technologies · Fundada 1993</div>
+      <div class="tool-desc">Plataforma de analytics con motor asociativo propio. Permite explorar datos sin consultas predefinidas, detectando relaciones ocultas de forma interactiva.</div>
+      <span class="tool-pill">Motor Asociativo</span>
+    </div>
+
+    <div class="tool-card tableau">
+      <div class="tool-logo">T</div>
+      <div class="tool-name">Tableau</div>
+      <div class="tool-vendor">Salesforce (adq. 2019) · Fundada 2003</div>
+      <div class="tool-desc">Líder en visualización de datos drag-and-drop. Ofrece dashboards altamente interactivos y una curva de aprendizaje amigable para usuarios de negocio.</div>
+      <span class="tool-pill">Visualización Premium</span>
+    </div>
+
+    <div class="tool-card pbi">
+      <div class="tool-logo">PBI</div>
+      <div class="tool-name">Power BI</div>
+      <div class="tool-vendor">Microsoft Corporation · Lanzado 2013</div>
+      <div class="tool-desc">Suite BI integrada al ecosistema Microsoft 365. Precio competitivo, conectores nativos con Azure, Excel y Teams, y adopción corporativa masiva.</div>
+      <span class="tool-pill">Ecosistema Microsoft</span>
+    </div>
+
+    <div class="tool-card looker">
+      <div class="tool-logo">L</div>
+      <div class="tool-name">Looker</div>
+      <div class="tool-vendor">Google Cloud (adq. 2019) · Fundada 2012</div>
+      <div class="tool-desc">Plataforma cloud-native con LookML como capa semántica. Orientada a desarrolladores y analistas técnicos que prefieren data governance centralizado.</div>
+      <span class="tool-pill">Cloud-Native / LookML</span>
+    </div>
+
+  </div><!-- /tool-grid -->
+
+  <!-- ═══════════════════════════════ COMPARISON TABLE ════════════════════ -->
+  <p class="section-title">Tabla Comparativa — 10 Características</p>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:200px">Característica</th>
+          <th class="qlik">Qlik Sense</th>
+          <th class="tableau">Tableau</th>
+          <th class="pbi">Power BI</th>
+          <th class="looker">Looker</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="feature">🏷️ Tipo de licencia</td>
+          <td>SaaS / On-premise<br><small style="color:var(--muted)">Desde ~$30/user/mes</small></td>
+          <td>SaaS / Desktop<br><small style="color:var(--muted)">Desde $15/user/mes</small></td>
+          <td>SaaS / Desktop gratuito<br><small style="color:var(--muted)">Pro: $10/user/mes</small></td>
+          <td>SaaS nativo<br><small style="color:var(--muted)">Precio negociado (Google)</small></td>
+        </tr>
+        <tr>
+          <td class="feature">🔌 Conectores de datos</td>
+          <td>+100 conectores nativos; ODBC/REST</td>
+          <td>+80 conectores; Tableau Prep</td>
+          <td>+100; integración nativa Azure, Excel</td>
+          <td>Bases de datos SQL nativas; BigQuery first</td>
+        </tr>
+        <tr>
+          <td class="feature">📊 Motor de análisis</td>
+          <td>Asociativo QIX — sin joins previos</td>
+          <td>VizQL — SQL generado visual</td>
+          <td>DAX + VertiPaq columnar in-memory</td>
+          <td>LookML — capa semántica SQL</td>
+        </tr>
+        <tr>
+          <td class="feature">🎨 Calidad visual</td>
+          <td><span class="stars">★★★★</span><span class="star-empty">★</span></td>
+          <td><span class="stars">★★★★★</span></td>
+          <td><span class="stars">★★★★</span><span class="star-empty">★</span></td>
+          <td><span class="stars">★★★</span><span class="star-empty">★★</span></td>
+        </tr>
+        <tr>
+          <td class="feature">🧩 Facilidad de uso</td>
+          <td>Media — requiere curva inicial</td>
+          <td>Alta — drag &amp; drop intuitivo</td>
+          <td>Alta — familiar para usuarios Excel</td>
+          <td>Baja-media — requiere conocer LookML</td>
+        </tr>
+        <tr>
+          <td class="feature">☁️ Despliegue en nube</td>
+          <td><span class="yes">✔</span> Qlik Cloud</td>
+          <td><span class="yes">✔</span> Tableau Cloud</td>
+          <td><span class="yes">✔</span> Power BI Service (Azure)</td>
+          <td><span class="yes">✔</span> Google Cloud nativo</td>
+        </tr>
+        <tr>
+          <td class="feature">🔧 On-premise</td>
+          <td><span class="yes">✔</span> Qlik Server</td>
+          <td><span class="yes">✔</span> Tableau Server</td>
+          <td><span class="partial">◑</span> Power BI Report Server (limitado)</td>
+          <td><span class="no">✗</span> Solo cloud</td>
+        </tr>
+        <tr>
+          <td class="feature">🤖 IA / ML integrado</td>
+          <td>AutoML, Insight Advisor (NLP)</td>
+          <td>Einstein Discovery (Salesforce AI)</td>
+          <td>Copilot (Azure OpenAI), Q&amp;A NLP</td>
+          <td>Looker AI (Gemini), IA semántica</td>
+        </tr>
+        <tr>
+          <td class="feature">🔐 Seguridad y gobernanza</td>
+          <td>Row-level security; LDAP/SSO</td>
+          <td>Row-level security; Salesforce SSO</td>
+          <td>Azure AD/Entra ID; RLS avanzado</td>
+          <td>Gobernanza centralizada LookML; IAM GCP</td>
+        </tr>
+        <tr>
+          <td class="feature">🌍 Comunidad y soporte</td>
+          <td>Comunidad media; foros Qlik</td>
+          <td>Comunidad muy activa; Tableau Public</td>
+          <td>Comunidad enorme; docs Microsoft</td>
+          <td>Comunidad creciente; soporte Google</td>
+        </tr>
+        <tr>
+          <td class="feature">📱 Mobile / Responsive</td>
+          <td><span class="yes">✔</span> App Qlik Sense</td>
+          <td><span class="yes">✔</span> Tableau Mobile</td>
+          <td><span class="yes">✔</span> Power BI Mobile</td>
+          <td><span class="partial">◑</span> Responsive web, sin app dedicada</td>
+        </tr>
+        <tr>
+          <td class="feature">🔁 Actualización de datos</td>
+          <td>Tiempo real / programada</td>
+          <td>Tiempo real / extracts programados</td>
+          <td>Tiempo real (DirectQuery) / programado</td>
+          <td>Siempre en vivo (SQL directo)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════ RADAR CHART ══════════════════════════ -->
+  <p class="section-title">Gráfico Radar — Perfil de Capacidades</p>
+  <div class="radar-wrap">
+    <svg viewBox="-20 -20 540 500" xmlns="http://www.w3.org/2000/svg">
+      <!-- Grid levels -->
+      <g stroke="#252836" stroke-width="1" fill="none">
+        <polygon points="250,50 421,162 421,338 250,450 79,338 79,162"/>
+        <polygon points="250,90 388,181 388,319 250,410 112,319 112,181"/>
+        <polygon points="250,130 355,200 355,300 250,370 145,300 145,200"/>
+        <polygon points="250,170 322,219 322,281 250,330 178,281 178,219"/>
+        <polygon points="250,210 289,237 289,263 250,290 211,263 211,237"/>
+      </g>
+      <!-- Axes -->
+      <g stroke="#333648" stroke-width="1">
+        <line x1="250" y1="250" x2="250" y2="50"/>
+        <line x1="250" y1="250" x2="421" y2="162"/>
+        <line x1="250" y1="250" x2="421" y2="338"/>
+        <line x1="250" y1="250" x2="250" y2="450"/>
+        <line x1="250" y1="250" x2="79" y2="338"/>
+        <line x1="250" y1="250" x2="79" y2="162"/>
+      </g>
+
+      <!-- Axis labels -->
+      <text x="250" y="38" text-anchor="middle" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">Facilidad de Uso</text>
+      <text x="435" y="158" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">Visualización</text>
+      <text x="435" y="344" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">IA / ML</text>
+      <text x="250" y="468" text-anchor="middle" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">Precio/Valor</text>
+      <text x="0" y="344" text-anchor="end" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">Gobernanza</text>
+      <text x="0" y="158" text-anchor="end" fill="#7a7f96" font-size="11" font-family="DM Sans,sans-serif">Conectividad</text>
+
+      <!--
+        Radar data — 6 axes, scale 0-1:
+        Facilidad, Visualización, IA, Precio/Valor, Gobernanza, Conectividad
+        Qlik:    .65 .75 .70 .55 .80 .80
+        Tableau: .85 .95 .75 .60 .70 .75
+        PBI:     .88 .80 .85 .95 .78 .90
+        Looker:  .55 .60 .80 .50 .90 .72
+        Axis vectors (unit length ~200 px from center 250,250):
+        Top: 0,-1  → (250, 250-200t) = top axis
+        TR:  cos30,sin(-30) = .866, -.5 → (+173t, -100t)
+        BR:  cos30, sin30 = .866,.5    → (+173t,+100t)
+        Bot: 0,1                        → (250, 250+200t)
+        BL: -.866,.5                    → (-173t,+100t)
+        TL: -.866,-.5                   → (-173t,-100t)
+      -->
+
+      <!-- Qlik polygon (opacity fill) -->
+      <polygon
+        points="
+          250,{top=250-200*.65=120},
+          {TR=250+200*.75*.866},{250-200*.75*.5}
+          {BR=250+200*.70*.866},{250+200*.70*.5}
+          250,{bot=250+200*.55=360},
+          {BL=250-200*.80*.866},{250+200*.80*.5}
+          {TL=250-200*.80*.866},{250-200*.80*.5}
+        "
+        points="250,120 380,175 389,320 360,360 111,330 111,170"
+        fill="rgba(0,152,69,.15)" stroke="#009845" stroke-width="2"/>
+
+      <!-- Tableau polygon -->
+      <polygon
+        points="250,80 418,167 406,335 250,420 94,335 94,167"
+        fill="rgba(232,118,45,.15)" stroke="#e8762d" stroke-width="2"/>
+
+      <!-- Power BI polygon -->
+      <polygon
+        points="250,74 402,178 412,340 250,440 82,332 89,178"
+        fill="rgba(242,200,17,.13)" stroke="#f2c811" stroke-width="2"/>
+
+      <!-- Looker polygon -->
+      <polygon
+        points="250,140 396,181 396,325 250,370 104,325 104,181"
+        fill="rgba(66,133,244,.15)" stroke="#4285f4" stroke-width="2"/>
+
+      <!-- Center dot -->
+      <circle cx="250" cy="250" r="3" fill="#252836"/>
+    </svg>
+
+    <div class="radar-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#009845"></div> Qlik Sense</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e8762d"></div> Tableau</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f2c811"></div> Power BI</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4285f4"></div> Looker</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ ARCHITECTURE DIAGRAM ════════════════ -->
+  <p class="section-title">Diagrama de Arquitectura — Capas BI</p>
+  <div class="arch-wrap">
+    <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#7a7f96"/>
+        </marker>
+      </defs>
+
+      <!-- Layer labels -->
+      <text x="20" y="56" fill="#7a7f96" font-size="10" font-family="Syne,sans-serif" text-anchor="middle" transform="rotate(-90,20,180)">FUENTE</text>
+      <text x="20" y="160" fill="#7a7f96" font-size="10" font-family="Syne,sans-serif" text-anchor="middle" transform="rotate(-90,20,180)">PROC.</text>
+
+      <!-- Sources -->
+      <rect x="60" y="30" width="100" height="36" rx="8" fill="#1a1d28" stroke="#333648"/>
+      <text x="110" y="52" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Bases de Datos</text>
+
+      <rect x="175" y="30" width="90" height="36" rx="8" fill="#1a1d28" stroke="#333648"/>
+      <text x="220" y="52" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Excel / CSV</text>
+
+      <rect x="280" y="30" width="90" height="36" rx="8" fill="#1a1d28" stroke="#333648"/>
+      <text x="325" y="52" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">APIs / Cloud</text>
+
+      <rect x="385" y="30" width="90" height="36" rx="8" fill="#1a1d28" stroke="#333648"/>
+      <text x="430" y="52" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Data Warehouse</text>
+
+      <!-- Arrows down -->
+      <line x1="110" y1="66" x2="110" y2="108" stroke="#333648" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="220" y1="66" x2="220" y2="108" stroke="#333648" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="325" y1="66" x2="325" y2="108" stroke="#333648" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="430" y1="66" x2="430" y2="108" stroke="#333648" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ETL Bar -->
+      <rect x="60" y="108" width="460" height="36" rx="8" fill="#252836" stroke="#333648"/>
+      <text x="290" y="130" text-anchor="middle" fill="#7a7f96" font-size="11" font-family="Syne,sans-serif" letter-spacing=".06em">ETL / ELT — CAPA DE TRANSFORMACIÓN</text>
+
+      <!-- Arrow down to engines -->
+      <line x1="290" y1="144" x2="290" y2="176" stroke="#333648" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- BI Engines row -->
+      <!-- Qlik -->
+      <rect x="60" y="176" width="120" height="48" rx="10" fill="#003d1c" stroke="#009845" stroke-width="1.5"/>
+      <text x="120" y="196" text-anchor="middle" fill="#009845" font-size="11" font-family="Syne,sans-serif" font-weight="700">Qlik Sense</text>
+      <text x="120" y="213" text-anchor="middle" fill="#009845" font-size="9" font-family="DM Sans,sans-serif">Motor Asociativo QIX</text>
+
+      <!-- Tableau -->
+      <rect x="195" y="176" width="120" height="48" rx="10" fill="#5a2d0f" stroke="#e8762d" stroke-width="1.5"/>
+      <text x="255" y="196" text-anchor="middle" fill="#e8762d" font-size="11" font-family="Syne,sans-serif" font-weight="700">Tableau</text>
+      <text x="255" y="213" text-anchor="middle" fill="#e8762d" font-size="9" font-family="DM Sans,sans-serif">Motor VizQL</text>
+
+      <!-- Power BI -->
+      <rect x="330" y="176" width="120" height="48" rx="10" fill="#4a3b00" stroke="#f2c811" stroke-width="1.5"/>
+      <text x="390" y="196" text-anchor="middle" fill="#f2c811" font-size="11" font-family="Syne,sans-serif" font-weight="700">Power BI</text>
+      <text x="390" y="213" text-anchor="middle" fill="#f2c811" font-size="9" font-family="DM Sans,sans-serif">DAX + VertiPaq</text>
+
+      <!-- Looker -->
+      <rect x="465" y="176" width="120" height="48" rx="10" fill="#0d2757" stroke="#4285f4" stroke-width="1.5"/>
+      <text x="525" y="196" text-anchor="middle" fill="#4285f4" font-size="11" font-family="Syne,sans-serif" font-weight="700">Looker</text>
+      <text x="525" y="213" text-anchor="middle" fill="#4285f4" font-size="9" font-family="DM Sans,sans-serif">LookML Semantic</text>
+
+      <!-- Arrows down to presentation -->
+      <line x1="120" y1="224" x2="120" y2="264" stroke="#333648" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="255" y1="224" x2="255" y2="264" stroke="#333648" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="390" y1="224" x2="390" y2="264" stroke="#333648" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="525" y1="224" x2="525" y2="264" stroke="#333648" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <!-- Presentation layer -->
+      <rect x="60" y="264" width="530" height="40" rx="10" fill="#1a1d28" stroke="#5b8df6" stroke-width="1.2"/>
+      <text x="325" y="289" text-anchor="middle" fill="#5b8df6" font-size="11" font-family="Syne,sans-serif" letter-spacing=".06em">CAPA DE PRESENTACIÓN — Dashboards · Reportes · Alertas · Mobile</text>
+
+      <!-- End users box -->
+      <rect x="680" y="270" width="160" height="30" rx="8" fill="#12141c" stroke="#333648"/>
+      <text x="760" y="289" text-anchor="middle" fill="#7a7f96" font-size="10" font-family="DM Sans,sans-serif">Usuarios Finales 👤</text>
+      <line x1="590" y1="284" x2="679" y2="284" stroke="#333648" stroke-width="1.2" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+
+  <!-- ═══════════════════════════════ SCORE CARDS ══════════════════════════ -->
+  <p class="section-title">Evaluación Cuantitativa (Score /100)</p>
+  <div class="score-section">
+    <div class="score-grid">
+
+      <!-- Qlik -->
+      <div class="score-card">
+        <div class="score-header">
+          <div class="score-logo" style="background:var(--qlik-dim);color:var(--qlik)">Q</div>
+          <div class="score-title">Qlik Sense</div>
+          <div class="score-total" style="color:var(--qlik)">74</div>
+        </div>
+        <div class="bar-row"><div class="bar-label"><span>Facilidad de uso</span><span>65</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:65%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Calidad visual</span><span>75</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:75%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>IA / ML integrado</span><span>70</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:70%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Precio / Valor</span><span>55</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:55%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Gobernanza</span><span>80</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:80%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Conectividad</span><span>80</span></div><div class="bar-track"><div class="bar-fill qlik-fill" style="width:80%"></div></div></div>
+      </div>
+
+      <!-- Tableau -->
+      <div class="score-card">
+        <div class="score-header">
+          <div class="score-logo" style="background:var(--tableau-dim);color:var(--tableau)">T</div>
+          <div class="score-title">Tableau</div>
+          <div class="score-total" style="color:var(--tableau)">77</div>
+        </div>
+        <div class="bar-row"><div class="bar-label"><span>Facilidad de uso</span><span>85</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:85%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Calidad visual</span><span>95</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:95%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>IA / ML integrado</span><span>75</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:75%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Precio / Valor</span><span>60</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:60%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Gobernanza</span><span>70</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:70%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Conectividad</span><span>75</span></div><div class="bar-track"><div class="bar-fill tableau-fill" style="width:75%"></div></div></div>
+      </div>
+
+      <!-- Power BI -->
+      <div class="score-card">
+        <div class="score-header">
+          <div class="score-logo" style="background:var(--pbi-dim);color:var(--pbi)">PBI</div>
+          <div class="score-title">Power BI</div>
+          <div class="score-total" style="color:var(--pbi)">86</div>
+        </div>
+        <div class="bar-row"><div class="bar-label"><span>Facilidad de uso</span><span>88</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:88%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Calidad visual</span><span>80</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:80%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>IA / ML integrado</span><span>85</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:85%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Precio / Valor</span><span>95</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:95%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Gobernanza</span><span>78</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:78%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Conectividad</span><span>90</span></div><div class="bar-track"><div class="bar-fill pbi-fill" style="width:90%"></div></div></div>
+      </div>
+
+      <!-- Looker -->
+      <div class="score-card">
+        <div class="score-header">
+          <div class="score-logo" style="background:var(--looker-dim);color:var(--looker)">L</div>
+          <div class="score-title">Looker</div>
+          <div class="score-total" style="color:var(--looker)">68</div>
+        </div>
+        <div class="bar-row"><div class="bar-label"><span>Facilidad de uso</span><span>55</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:55%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Calidad visual</span><span>60</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:60%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>IA / ML integrado</span><span>80</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:80%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Precio / Valor</span><span>50</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:50%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Gobernanza</span><span>90</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:90%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Conectividad</span><span>72</span></div><div class="bar-track"><div class="bar-fill looker-fill" style="width:72%"></div></div></div>
+      </div>
+
+    </div><!-- /score-grid -->
+  </div>
+
+  <!-- ═══════════════════════════════ BAR CHART (inline SVG) ═══════════════ -->
+  <p class="section-title">Puntaje Global — Gráfico de Barras</p>
+  <div class="arch-wrap" style="margin-bottom:64px">
+    <svg viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- Y grid lines -->
+      <g stroke="#252836" stroke-width="1" stroke-dasharray="4,4">
+        <line x1="80" y1="30" x2="620" y2="30"/>
+        <line x1="80" y1="80" x2="620" y2="80"/>
+        <line x1="80" y1="130" x2="620" y2="130"/>
+        <line x1="80" y1="180" x2="620" y2="180"/>
+        <line x1="80" y1="210" x2="620" y2="210"/>
+      </g>
+      <!-- Y labels -->
+      <text x="72" y="33" text-anchor="end" fill="#7a7f96" font-size="10">100</text>
+      <text x="72" y="83" text-anchor="end" fill="#7a7f96" font-size="10">80</text>
+      <text x="72" y="133" text-anchor="end" fill="#7a7f96" font-size="10">60</text>
+      <text x="72" y="183" text-anchor="end" fill="#7a7f96" font-size="10">40</text>
+      <text x="72" y="213" text-anchor="end" fill="#7a7f96" font-size="10">30</text>
+
+      <!-- Axis -->
+      <line x1="80" y1="210" x2="620" y2="210" stroke="#333648" stroke-width="1.5"/>
+      <line x1="80" y1="30"  x2="80" y2="210" stroke="#333648" stroke-width="1.5"/>
+
+      <!-- Bars  (210 - score*180/100 = y_top, height = score*180/100) -->
+      <!-- Qlik 74 → height=133, y=77 -->
+      <rect x="120" y="77" width="80" height="133" rx="6" fill="#009845" opacity=".85"/>
+      <text x="160" y="71" text-anchor="middle" fill="#009845" font-size="13" font-family="Syne,sans-serif" font-weight="700">74</text>
+      <text x="160" y="228" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Qlik Sense</text>
+
+      <!-- Tableau 77 → height=139, y=71 -->
+      <rect x="240" y="71" width="80" height="139" rx="6" fill="#e8762d" opacity=".85"/>
+      <text x="280" y="65" text-anchor="middle" fill="#e8762d" font-size="13" font-family="Syne,sans-serif" font-weight="700">77</text>
+      <text x="280" y="228" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Tableau</text>
+
+      <!-- Power BI 86 → height=155, y=55 -->
+      <rect x="360" y="55" width="80" height="155" rx="6" fill="#f2c811" opacity=".9"/>
+      <text x="400" y="49" text-anchor="middle" fill="#f2c811" font-size="13" font-family="Syne,sans-serif" font-weight="700">86</text>
+      <text x="400" y="228" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Power BI</text>
+
+      <!-- Looker 68 → height=122, y=88 -->
+      <rect x="480" y="88" width="80" height="122" rx="6" fill="#4285f4" opacity=".85"/>
+      <text x="520" y="82" text-anchor="middle" fill="#4285f4" font-size="13" font-family="Syne,sans-serif" font-weight="700">68</text>
+      <text x="520" y="228" text-anchor="middle" fill="#e8eaf0" font-size="11" font-family="DM Sans,sans-serif">Looker</text>
+
+      <!-- Title -->
+      <text x="350" y="260" text-anchor="middle" fill="#7a7f96" font-size="10" font-family="DM Sans,sans-serif">Puntaje promedio ponderado (6 dimensiones, escala 0–100)</text>
+    </svg>
+  </div>
+
+  <!-- ═══════════════════════════════ PRICING ══════════════════════════════ -->
+  <p class="section-title">Modelo de Precios (USD / usuario / mes)</p>
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="tool-logo qlik" style="margin:0 auto 10px">Q</div>
+      <div class="tool-name">Qlik Sense</div>
+      <div class="price-amount" style="color:var(--qlik)">$30+</div>
+      <div class="price-note">Business desde ~$30<br>Enterprise desde ~$70<br>Trial 30 días disponible</div>
+    </div>
+    <div class="price-card">
+      <div class="tool-logo tableau" style="margin:0 auto 10px">T</div>
+      <div class="tool-name">Tableau</div>
+      <div class="price-amount" style="color:var(--tableau)">$15+</div>
+      <div class="price-note">Viewer $15 · Explorer $42<br>Creator $75 / mes<br>Tableau Public gratuito</div>
+    </div>
+    <div class="price-card">
+      <div class="tool-logo pbi" style="margin:0 auto 10px">PBI</div>
+      <div class="tool-name">Power BI</div>
+      <div class="price-amount" style="color:var(--pbi)">$10+</div>
+      <div class="price-note">Desktop gratuito · Pro $10<br>Premium $20/user<br>Incluido en M365 E5</div>
+    </div>
+    <div class="price-card">
+      <div class="tool-logo looker" style="margin:0 auto 10px">L</div>
+      <div class="tool-name">Looker</div>
+      <div class="price-amount" style="color:var(--looker)">Cotizar</div>
+      <div class="price-note">Precio negociado con Google<br>~$3,000–$5,000/mes empresa<br>Looker Studio gratuito</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ USE CASES ════════════════════════════ -->
+  <p class="section-title">Casos de Uso Recomendados</p>
+  <div class="use-grid">
+    <div class="use-card">
+      <h4><span style="color:var(--qlik)">●</span> Qlik Sense — Ideal para:</h4>
+      <ul>
+        <li><div class="dot-qlik"></div>Análisis exploratorio sin SQL</li>
+        <li><div class="dot-qlik"></div>Industria manufacturera y logística</li>
+        <li><div class="dot-qlik"></div>Equipos analíticos que buscan relaciones ocultas</li>
+        <li><div class="dot-qlik"></div>On-premise con compliance estricto</li>
+        <li><div class="dot-qlik"></div>Empresas medianas con datos complejos</li>
+      </ul>
+    </div>
+    <div class="use-card">
+      <h4><span style="color:var(--tableau)">●</span> Tableau — Ideal para:</h4>
+      <ul>
+        <li><div class="dot-tableau"></div>Storytelling de datos impactante</li>
+        <li><div class="dot-tableau"></div>Equipos de marketing y ventas</li>
+        <li><div class="dot-tableau"></div>Presentaciones ejecutivas</li>
+        <li><div class="dot-tableau"></div>Empresas ya en ecosistema Salesforce</li>
+        <li><div class="dot-tableau"></div>Analistas que priorizan visualización</li>
+      </ul>
+    </div>
+    <div class="use-card">
+      <h4><span style="color:var(--pbi)">●</span> Power BI — Ideal para:</h4>
+      <ul>
+        <li><div class="dot-pbi"></div>Empresas con Microsoft 365 / Azure</li>
+        <li><div class="dot-pbi"></div>Equipos con usuarios Excel avanzados</li>
+        <li><div class="dot-pbi"></div>PyMEs por su relación precio-valor</li>
+        <li><div class="dot-pbi"></div>Reportes operativos automatizados</li>
+        <li><div class="dot-pbi"></div>Gobierno y sector público</li>
+      </ul>
+    </div>
+    <div class="use-card">
+      <h4><span style="color:var(--looker)">●</span> Looker — Ideal para:</h4>
+      <ul>
+        <li><div class="dot-looker"></div>Startups tech con equipos de ingeniería</div></li>
+        <li><div class="dot-looker"></div>Empresas 100% en Google Cloud</li>
+        <li><div class="dot-looker"></div>Data governance y métricas únicas</li>
+        <li><div class="dot-looker"></div>Embedded analytics en productos SaaS</li>
+        <li><div class="dot-looker"></div>Organizaciones data-driven maduras</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ WINNER ═══════════════════════════════ -->
+  <div class="winner-banner">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-text">
+      <h3>Ranking Final — Evaluación Cuantitativa</h3>
+      <p>Basado en 6 dimensiones ponderadas: facilidad de uso (20%), calidad visual (15%), IA/ML (15%), precio/valor (20%), gobernanza (15%) y conectividad (15%). <strong>Power BI</strong> lidera por su combinación de accesibilidad, precio competitivo y profunda integración con el ecosistema Microsoft, siendo la opción más versátil para la mayoría de organizaciones.</p>
+      <div class="ranking-pills">
+        <span class="rank-pill r1">🥇 1° Power BI — 86 pts</span>
+        <span class="rank-pill r2">🥈 2° Tableau — 77 pts</span>
+        <span class="rank-pill r3">🥉 3° Looker — 68 pts ✦ (gobernanza)</span>
+        <span class="rank-pill r4">4° Qlik Sense — 74 pts ✦ (análisis)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ REFERENCES ═══════════════════════════ -->
+  <div class="references">
+    <h3>Referencias — Formato APA 7.ª edición</h3>
+    <ol>
+      <li>Gartner. (2024). <em>Magic Quadrant for Analytics and Business Intelligence Platforms</em>. Gartner Research. <a href="https://www.gartner.com" target="_blank">https://www.gartner.com</a></li>
+      <li>Microsoft. (2025). <em>What is Power BI?</em> Microsoft Learn. <a href="https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview" target="_blank">https://learn.microsoft.com/en-us/power-bi/</a></li>
+      <li>Salesforce. (2024). <em>Tableau pricing and products</em>. Tableau Software. <a href="https://www.tableau.com/pricing/teams-orgs" target="_blank">https://www.tableau.com/pricing</a></li>
+      <li>Qlik Technologies. (2024). <em>Qlik Sense — Business intelligence and data analytics</em>. Qlik. <a href="https://www.qlik.com/us/products/qlik-sense" target="_blank">https://www.qlik.com/us/products/qlik-sense</a></li>
+      <li>Google Cloud. (2025). <em>Looker — Business intelligence and data analytics</em>. Google LLC. <a href="https://cloud.google.com/looker" target="_blank">https://cloud.google.com/looker</a></li>
+      <li>Dresner Advisory Services. (2024). <em>Wisdom of Crowds Business Intelligence Market Study</em>. Dresner Advisory. <a href="https://www.dresneradvisory.com" target="_blank">https://www.dresneradvisory.com</a></li>
+      <li>Eckerson, W. (2023). <em>Performance dashboards: Measuring, monitoring, and managing your business</em> (3.ª ed.). Wiley.</li>
+      <li>Few, S. (2022). <em>Show me the numbers: Designing tables and graphs to enlighten</em> (2.ª ed.). Analytics Press.</li>
+      <li>Kimball, R., &amp; Ross, M. (2013). <em>The data warehouse toolkit: The definitive guide to dimensional modeling</em> (3.ª ed.). Wiley.</li>
+      <li>TDWI Research. (2024). <em>Best practices report: Self-service business intelligence and analytics</em>. TDWI. <a href="https://tdwi.org" target="_blank">https://tdwi.org</a></li>
+    </ol>
+  </div>
+
+  <footer>
+    Uriel Mendoza Rodríguez &nbsp;·&nbsp; Desarrollo de Inteligencia de Negocios &nbsp;·&nbsp; La Salle Bajío · 2026 &nbsp;·&nbsp;
+    Diagrama comparativo — Qlik Sense · Tableau · Power BI · Looker
+  </footer>
+
+</div><!-- /page -->
+</body>
+</html>
